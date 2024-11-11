@@ -49,7 +49,8 @@ CRI 调用 CNI(容器网络接口) 配置容器网络；
 ![image](https://www.ljh.cool/wp-content/uploads/2024/01/image-263.png)
 
 **各组件详解：**
-**kube-apiserver**
+
+## **kube-apiserver**
 
 kube-apiserver 是 Kubernetes 控制平面的前端，扮演着用户和其它组件与集群交互的入口。它处理来自客户端、命令行工具和控制器的 API 请求，执行验证、授权和数据持久化，将集群的配置状态存储在 etcd 中。
 
@@ -62,7 +63,7 @@ kube-apiserver 的功能和稳定性对于整个集群的可靠性至关重要�
 - 资源管理：kube-apiserver 负责监控资源的状态和变化，并在资源状态发生变化时，通知控制器和其他组件进行相应的操作。这有助于保持集群中各个资源的一致性和期望状态。
 - 扩展性和自定义：kube-apiserver 支持多版本 API，允许用户自定义资源类型和自定义控制器，以满足特定的业务需求。
 
-**## etcd**
+## **etcd**
 
 etcd 是 Kubernetes 的分布式键值存储系统，被用于保存集群的配置数据、状态和元数据。作为 Kubernetes 控制平面的持久化存储，etcd 的可靠性和一致性对整个集群的稳定运行至关重要。
 
