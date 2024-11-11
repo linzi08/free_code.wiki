@@ -62,7 +62,7 @@ kube-apiserver 的功能和稳定性对于整个集群的可靠性至关重要�
 - 资源管理：kube-apiserver 负责监控资源的状态和变化，并在资源状态发生变化时，通知控制器和其他组件进行相应的操作。这有助于保持集群中各个资源的一致性和期望状态。
 - 扩展性和自定义：kube-apiserver 支持多版本 API，允许用户自定义资源类型和自定义控制器，以满足特定的业务需求。
 
-etcd
+**## etcd**
 
 etcd 是 Kubernetes 的分布式键值存储系统，被用于保存集群的配置数据、状态和元数据。作为 Kubernetes 控制平面的持久化存储，etcd 的可靠性和一致性对整个集群的稳定运行至关重要。
 
@@ -77,7 +77,7 @@ etcd 的主要特点包括：
 - 领导者选举： etcd 的 Raft 共识算法也可以用于领导者选举场景，其中分布式系统需要选择一个协调的领导者节点。
 - 安全性： etcd 支持认证和传输加密，以确保集群内的通信安全性。
 
-**kube-scheduler**
+## **kube-scheduler**
 
 kube-scheduler 是 Kubernetes 集群中的一个核心组件，负责在集群中选择合适的节点（Node）来运行新创建的 Pod。它根据一系列的策略和条件，将 Pod 分配到最合适的节点上，以实现负载均衡和资源利用最优化。
 
@@ -90,7 +90,7 @@ kube-scheduler 是 Kubernetes 集群中的一个核心组件，负责在集群�
 - 可扩展性：kube-scheduler 支持同时运行多个调度器实例，每个实例可以具有不同的配置和策略。这种架构可以根据需求进行横向扩展，以处理更大规模的集群。
 - 调度延迟： 由于调度器需要考虑多种因素来做出决策，因此在创建新 Pod 时可能会出现一定的调度延迟。这取决于集群的负载、调度策略和其他因素。
 
-**kube-controller-manager**
+## **kube-controller-manager**
 
 kube-controller-manager 是 Kubernetes 集群中的一个核心组件，它负责管理各种控制器，监控集群状态，以及确保集群中的实际状态与期望状态保持一致。这些控制器负责自动化集群中的各种任务和功能，例如副本控制、节点管理、服务和端点等。
 
@@ -104,7 +104,7 @@ kube-controller-manager 是 Kubernetes 集群中的一个核心组件，它负�
 - Job Controller 控制器： 用于管理一次性任务，确保任务的成功执行。它可以处理任务的重试和失败。
 - DaemonSet 控制器： 确保每个节点上都运行有一个 Pod 的副本，适用于在每个节点上运行特定任务的场景。
 
-** kubelet**
+## **kubelet**
 
 kubelet 是 Kubernetes 集群中的一个重要组件，运行在每个节点上，负责管理该节点上的容器和Pod。它与控制平面（如 API Server 和 kube-controller-manager）通信，确保节点上的容器与期望的状态保持一致。
 
