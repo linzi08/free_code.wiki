@@ -48,7 +48,7 @@ CRI 调用 CNI(容器网络接口) 配置容器网络；
 **端口号**
 ![image](https://www.ljh.cool/wp-content/uploads/2024/01/image-263.png)
 
-**各组件详解：**
+# **各组件详解：**
 
 ## **kube-apiserver**
 
