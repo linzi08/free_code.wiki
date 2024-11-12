@@ -6,7 +6,8 @@ Kubernetes集群的访问权限控制由API Server负责，API Server的访问�
 
 主要的认证方式： X509证书认证、静态令牌文件(Static token file）、Bootstrap tokens、Service account tokens、OpenID Connect Tokens、Webhook Token Authentication、Authenticating Proxy、OAuth2认证。
 
-1. 证书认证
+### 1. 证书认证
+
 证书认证是k8s中最为常见的认证方式，它是基于非对称加密方式，使用公钥和私钥进行认证的。
 认证配置：
 yaml文件：
@@ -15,7 +16,8 @@ kubectl config set-credentials user --client-certificate=user.crt --client-key=u
 kubectl config set-context user-context --cluster=kubernetes --namespace=default --user=user
 kubectl config use-context user-context
 ```
-2. 静态令牌文件(Bootstrap tokens)
+### 2. 静态令牌文件(Bootstrap tokens)
+
 当API服务器的命令行设置了 --token-auth-file=SOMEFILE 选项时，会从文件中读取持有者令牌。 目前，令牌会长期有效，并且在不重启 API 服务器的情况下无法更改令牌列表。
 令牌文件是一个 CSV 文件，包含至少 3 个列：令牌、用户名和用户的 UID。 其余列被视为可选的组名。
 ```
@@ -24,7 +26,8 @@ kubectl config use-context user-context
 
 token,user,uid,"group1,group2,group3"
 ```
-3. 启动引导令牌(Bootstrap tokens)
+### 3. 启动引导令牌(Bootstrap tokens)
+
 为了支持平滑地启动引导新的集群，Kubernetes 包含了一种动态管理的持有者令牌类型， 称作 启动引导令牌（Bootstrap Token）。 这些令牌以 Secret 的形式保存在 kube-system 名字空间中，可以被动态管理和创建。 控制器管理器包含的 TokenCleaner 控制器能够在启动引导令牌过期时将其删除。
 
 这些令牌的格式为 [a-z0-9]{6}.[a-z0-9]{16}。第一个部分是令牌的 ID； 第二个部分是令牌的 Secret。你可以用如下所示的方式来在 HTTP 头部设置令牌：
@@ -35,20 +38,23 @@ Authorization: Bearer 781292.db7bc3a58fc5f07e
 
 身份认证组件的认证结果为 system:bootstrap:<令牌 ID>，该用户属于 system:bootstrappers 用户组。 这里的用户名和组设置都是有意设计成这样，其目的是阻止用户在启动引导集群之后继续使用这些令牌。 这里的用户名和组名可以用来（并且已经被 kubeadm 用来）构造合适的鉴权策略， 以完成启动引导新集群的工作
 
-4. 服务账号令牌(Service account tokens)
+### 4. 服务账号令牌(Service account tokens)
+
 服务账号（Service Account）是一种自动被启用的用户认证机制，使用经过签名的持有者令牌来验证请求。 该插件可接受两个可选参数：
 * --service-account-key-file 文件包含 PEM 编码的 x509 RSA 或 ECDSA 私钥或公钥， 用于验证 ServiceAccount 令牌。这样指定的文件可以包含多个密钥， 并且可以使用不同的文件多次指定此参数。若未指定，则使用 --tls-private-key-file 参数。
 * --service-account-lookup 如果启用，则从 API 删除的令牌会被回收。
 
 服务账号通常由 API 服务器自动创建并通过 ServiceAccount [准入控制器](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/admission-controllers/)关联到集群中运行的 Pod 上。 持有者令牌会挂载到 Pod 中可预知的位置，允许集群内进程与 API 服务器通信。 服务账号也可以使用 Pod 规约的 serviceAccountName 字段显式地关联到 Pod 上。
 
-5. OpenID Connect（OIDC）令牌
+### 5. OpenID Connect（OIDC）令牌
+
 [OpenID Connect](https://openid.net/connect/) 是一种 OAuth2 认证方式， 被某些 OAuth2 提供者支持，例如 Microsoft Entra ID、Salesforce 和 Google。 协议对 OAuth2 的主要扩充体现在有一个附加字段会和访问令牌一起返回， 这一字段称作 [ID Token（ID 令牌）](https://openid.net/specs/openid-connect-core-1_0.html#IDToken)。 ID 令牌是一种由服务器签名的 JWT 令牌，其中包含一些可预知的字段， 例如用户的邮箱地址，
 要识别用户，身份认证组件使用 OAuth2 [令牌响应]中的 id_token（而非 access_token）作为持有者令牌。 关于如何在请求中设置令牌，可参见[前文](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/authentication/#putting-a-bearer-token-in-a-request)。
 
 <img width="612" alt="image" src="https://github.com/user-attachments/assets/4ea058e8-a3c9-4dde-8281-ad32a1b5e73d">
 
-6. Webhook 令牌身份认证
+### 6. Webhook 令牌身份认证
+
 Webhook 身份认证是一种用来验证持有者令牌的回调机制。
 * --authentication-token-webhook-config-file 指向一个配置文件， 其中描述如何访问远程的 Webhook 服务。
 * --authentication-token-webhook-cache-ttl 用来设定身份认证决定的缓存时间。 默认时长为 2 分钟。
