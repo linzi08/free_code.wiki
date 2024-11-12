@@ -48,6 +48,42 @@ Authorization: Bearer 781292.db7bc3a58fc5f07e
 
 <img width="612" alt="image" src="https://github.com/user-attachments/assets/4ea058e8-a3c9-4dde-8281-ad32a1b5e73d">
 
+6. Webhook 令牌身份认证
+Webhook 身份认证是一种用来验证持有者令牌的回调机制。
+* --authentication-token-webhook-config-file 指向一个配置文件， 其中描述如何访问远程的 Webhook 服务。
+* --authentication-token-webhook-cache-ttl 用来设定身份认证决定的缓存时间。 默认时长为 2 分钟。
+* --authentication-token-webhook-version 决定是使用 authentication.k8s.io/v1beta1 还是 authenticationk8s.io/v1 版本的 TokenReview 对象从 Webhook 发送/接收信息。 默认为“v1beta1”。
+
+配置文件使用 [kubeconfig](https://kubernetes.io/zh-cn/docs/concepts/configuration/organize-cluster-access-kubeconfig/) 文件的格式。文件中，clusters 指代远程服务，users 指代远程 API 服务 Webhook。下面是一个例子：
+```
+# Kubernetes API 版本
+apiVersion: v1
+# API 对象类别
+kind: Config
+# clusters 指代远程服务
+clusters:
+  - name: name-of-remote-authn-service
+    cluster:
+      certificate-authority: /path/to/ca.pem         # 用来验证远程服务的 CA
+      server: https://authn.example.com/authenticate # 要查询的远程服务 URL。生产环境中建议使用 'https'。
+
+# users 指代 API 服务的 Webhook 配置
+users:
+  - name: name-of-api-server
+    user:
+      client-certificate: /path/to/cert.pem # Webhook 插件要使用的证书
+      client-key: /path/to/key.pem          # 与证书匹配的密钥
+
+# kubeconfig 文件需要一个上下文（Context），此上下文用于本 API 服务器
+current-context: webhook
+contexts:
+- context:
+    cluster: name-of-remote-authn-service
+    user: name-of-api-server
+  name: webhook
+```
+当客户端尝试在 API 服务器上使用持有者令牌完成身份认证 （如[前](https://kubernetes.io/zh-cn/docs/reference/access-authn-authz/authentication/#putting-a-bearer-token-in-a-request)所述）时， 身份认证 Webhook 会用 POST 请求发送一个 JSON 序列化的对象到远程服务。 该对象是 TokenReview 对象，其中包含持有者令牌。 Kubernetes 不会强制请求提供此 HTTP 头部。
+
 **Authorization**：授权。这个环节面对的输入是http request context中的各种属性，包括：user、group、request path（比如：/api/v1、/healthz、/version等）、request verb(比如：get、list、create等)。APIServer会将这些属性值与事先配置好的访问策略(access policy）相比较。APIServer支持多种authorization mode，包括[Node](https://kubernetes.io/docs/reference/access-authn-authz/node/)、[RBAC](https://kubernetes.io/docs/reference/access-authn-authz/rbac/)、Webhook等。APIServer启动时，可以指定一种authorization mode，也可以指定多种authorization mode，如果是后者，只要Request通过了其中一种mode的授权，那么该环节的最终结果就是授权成功。在较新版本kubeadm引导启动的k8s集群的apiserver初始配置中，authorization-mode的默认配置是”Node,RBAC”。Node授权器主要用于各个node上的kubelet访问apiserver时使用的，其他一般均由RBAC授权器来授权。
 
 # 认证
