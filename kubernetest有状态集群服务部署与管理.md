@@ -7,12 +7,12 @@
 
 K8S 的存储系统从基础到高级又大致分为三个层次：普通 Volume，Persistent Volume 和动态存储供应。
 
-**1. 普通 Volume**
+## **1. 普通 Volume**
 - [ ] 最简单的普通 Volume 是单节点 Volume。它和 Docker 的存储卷类似，使用的是 Pod 所在 K8S 节点的本地目录。
 - [ ] 第二种类型是跨节点存储卷，这种存储卷不和某个具体的 K8S 节点绑定，而是独立于 K8S节点存在的，整个存储集群和 K8S 集群是两个集群，相互独立。
 - [ ] 跨节点的存储卷在 Kubernetes 上用的比较多，如果已有的存储不能满足要求，还可以开发自己的 Volume 插件，只需要实现 Volume.go 里定义的接口。如果你是一个存储厂商，想要自己的存储支持 Kubernetes 上运行的容器，就可以去开发一个自己的 Volume 插件。
 
-**2. persistent volume**
+## **2. persistent volume**
 它和普通 Volume 的区别是什么呢？
 
 普通 Volume 和使用它的 Pod 之间是一种静态绑定关系，在定义 Pod 的文件里，同时定义了它使用的 Volume。Volume 是 Pod 的附属品，我们无法单独创建一个 Volume，因为它不是一个独立的 K8S 资源对象。
