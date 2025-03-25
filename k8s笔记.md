@@ -1,17 +1,5 @@
-### 1. 设置某些node脱离k8s
-kind：Node<br>
-...<br>
-**unschedulable**: true
-或者<br>
-$kubectl patch node k8s-node-1 -p '{"spec":{"unschedulable":true}}'<br>
-如果要该node纳入调度集群，则将unschedulable设置false，再次执行kubectl replace 或则kubectrl patch<br>
-$kubectl cordon k8s-node-1 可以将该node隔离调度<br>
-kubectl uncordon k8s-node-1将该node恢复调度。<br>
-### 2. Node扩容
-新node节点上安装Docker、kubelet和kube-proxy服务，然后配置kubelet和kube-proxy的启动参数，将Master URL指定为当前kubernetes集群Master的地址，最后启动服务。通过kubelet默认的自动注册机制，将新的Node自动加入到现在的kubernetes集群中。<br>
 
-
-1.  pause 容器作用是什么？
+### 1.  pause 容器作用是什么？
     每个 pod 里运行着一个特殊的被称之为 pause 的容器，也称根容器，而其他容器则称为业务容器；
 
 - 创建 pause 容器主要是为了为业务容器提供 Linux 命名空间，共享基础：包括 pid、icp、net 等，这些业务容器共享 pause 容器的网络命名空间和 volume 挂载卷，当 pod 被创建时，pod 首先会创建 pause 容器，从而把其他业务容器加入 pause 容器，从而让所有业务容器都在同一个网络命名空间中，这样就可以实现网络共享。这种网络命名空间共享设计确保了同一个 pod 内的容器可以直接通过 localhost 地址互相通信，从而实现高效的内部通信。
