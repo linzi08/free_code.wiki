@@ -14,14 +14,14 @@ pod 的重启策略（RestartPolicy）决定了当容器异常退出或健康检
 - OnFailure: 当容器异常退出，退出状态码非 0 时，才重启容器。
 - Never: 当容器终止退出，不管退出状态码是什么，从不重启容器。
 
-**3.pod 的镜像拉取策略有哪几种？**
+### **3.pod 的镜像拉取策略有哪几种？**
 pod 镜像拉取策略可以通过 imagePullPolicy 字段配置镜像拉取策略，主要有 3 种镜像拉取策略，如下：
 
 - Always: 默认值，总是重新拉取，即每次创建 pod 都会重新从镜像仓库拉取一次镜像。
 - IfNotPresent: 镜像在 node 节点宿主机上不存在时才拉取。
 - Never: 永远不会主动拉取镜像，仅使用本地镜像，需要你手动拉取镜像到 node 节点，如果本地节点不存在镜像则 pod 启动失败。
 
-**4\. pod 的存活探针有哪几种？**
+### **4\. pod 的存活探针有哪几种？**
 kubernetes 可以通过存活探针检查容器是否还在运行，可以为 pod 中的每个容器单独定义存活探针，kubelet 将定期执行探针，如果探测失败，将杀死容器，并根据 restartPolicy 策略来决定是否重启容器，kubernetes 提供了 3 种探测容器的存活探针，如下：
 
 ```
@@ -61,7 +61,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
     - “failureThreshold”：探测失败的最少次数，连续失败多少次才算失败。
 ```
 
-**5\. 简单讲一下 pod 创建过程**
+### **5\. 简单讲一下 pod 创建过程**
 情况一、如果面试官问的是使用 kubectl run 命令创建的 pod，可以这样说：
 *#注意：kubectl run 在旧版本中创建的是 deployment，但在新的版本中创建的是 pod 则其创建过程不涉及 deployment*
 如果是单独的创建一个 pod，则其创建过程是这样的：
@@ -71,7 +71,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 3.  api-server 开始反馈 etcd 中 pod 对象的变化，其他组件使用 watch 机制跟踪 api-server 上的变动；
 4.  scheduler 发现有新的 pod 对象要创建，开始调用内部算法机制为 pod 分配最佳的主机，并将结果信息更新至 api-server；
 5.  node 节点上的 kubelet 通过 watch 机制跟踪 api-server 发现有 pod 调度到本节点，通过 CRI 容器运行时接口调用底层的 docker 启动容器，如果 pod 定义了 pv,此时还会调用 CSI 容器存储接口分配存储，然后还会调用 CNI 容器网络接口给 pod 分配 IP，这样等等一系列的创建 pod 过程，并将创建成功的结果反馈 api-server，然后 kubelet 就会根据 pod 定义的探针持续的对容器进行健康检查探测。
-6.  api-server 将收到的 pod 状态信息存入 etcd 中。
+### 6.  api-server 将收到的 pod 状态信息存入 etcd 中。
     至此，整个 pod 创建完毕。
 
 情况二、如果面试官说的是使用 deployment 来创建 pod，则可以这样回答：
@@ -84,7 +84,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 6.  kubelet 组件布署于 Node 之上，它也是通过 watch 机制跟踪 api-server 上的变动，监听到有一个 pod 应该要被调度到自身所在 Node 上来，kubelet 首先判断本地是否存在此 pod，如果不存在，则会进入创建 pod 流程，创建 pod 有分为几种情况，第一种是容器不需要挂载外部存储，则相当于直接 docker run 把容器启动，但不会直接挂载 docker 网络，而是通过 CNI 调用网络插件配置容器网络，比如分配 pod IP 等，如果需要挂载外部存储，则还要调用 CSI 来挂载存储。kubelet 创建完 pod，将信息反馈给 api-server，api-servier 将 pod 信息写入 etcd。
 7.  pod 建立成功后，ReplicaSet Controller 会对其持续进行关注，如果 pod 因意外或被我们手动退出，ReplicaSet Controller 会知道，并创建新的 pod，以保持 replicas 数量期望值。
 
-**6\. 简单描述一下 pod 的终止过程（删除pod)**
+### **6\. 简单描述一下 pod 的终止过程（删除pod)**
 
 - 用户向 api-server 发送删除 pod 对象的命令；
 - api-server 中的 pod 对象信息会随着时间的推移而更新，在宽限期内（默认 30s），pod 被视为 dead；
@@ -96,7 +96,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 - 宽限期结束后，若 pod 中还存在运行的进程，那么 pod 对象会收到立即终止的信息；
 - kubelet 请求 api-server 将此 pod 资源的宽限期设置为 0 从而完成删除操作，此时 pod 对用户已不可见。
 
-**7\. pod 的生命周期有哪几种？**
+### **7\. pod 的生命周期有哪几种？**
 
 - Pending（挂起）：API server 已经创建 pod，但是该 pod 还有一个或多个容器的镜像没有创建，包括正在下载镜像的过程；
 - Running（运行中）：pod 内所有的容器已经创建，且至少有一个容器处于运行状态、正在启动括正在重启状态；
@@ -104,7 +104,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 - Failed（失败）：pod 内所有容器均已退出，且至少有一个容器为退出失败状态
 - Unknown（未知）：某于某种原因 api-server 无法获取该 pod 的状态，可能由于网络通行问题导致；
 
-**8\. pod 状态一般有哪些？**
+### **8\. pod 状态一般有哪些？**
 
 - ContainerCreating（容器正在创建）：容器正在创建中
 - Pending（挂起）：API server 已经创建 pod，但是该 pod 还有一个或多个容器的镜像没有创建，包括正在下载镜像的过程；
@@ -118,7 +118,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 - Failed（失败）：pod 内所有容器均已退出，且至少有一个容器为退出失败状态
 - Unknown（未知）：某于某种原因 api-server 无法获取该 pod 的状态，可能由于网络通行问题导致；
 
-**9.pod 一直处于 pending 状态一般有哪些情况，怎么排查？**
+### **9.pod 一直处于 pending 状态一般有哪些情况，怎么排查？**
 一个 pod 一开始创建的时候，它本身就是会处于 pending 状态，这时可能是正在拉取镜像，正在创建容器的过程。
 如果等了一会发现 pod 还一直处于 pending 状态，那么我们可以使用 kubectl describe 命令查看一下 pod 的 Events 详细信息。一般可能会有这么几种情况导致 pod 一直处于 pending 状态：
 
@@ -132,7 +132,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 
 - pvc、pv 无法动态创建。如果因为 pvc 或 pv 无法动态创建，那么 pod 也会一直处于 pending 状态，比如要使用 StatefulSet 创建 redis 集群，因为粗心大意，定义的 storageClassName 名称写错了，那么会造成无法创建 pvc，这种情况 pod 也会一直处于 pending 状态，或者，即使 pvc 是正常创建了，但是由于某些异常原因导致动态供应存储无法正常创建 pv，那么这种情况 pod 也会一直处于 pending 状态。
 
-**10\. 如何优雅的终止 pod 或者说如何保证 pod 不丢失流量**
+### **10\. 如何优雅的终止 pod 或者说如何保证 pod 不丢失流量**
 应用场景：
 在一些重点领域，比如涉及金钱交易的系统，保证 pod 终止时不丢失流量是很重要的，这就涉及到如何保证 pod 优雅的退出的问题。
 
@@ -140,7 +140,7 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 2.  在 k8s 层面，Pod 里面可以设置 preStop 构子，preStop 构子的作用是在容器终止之前立即被调用，主要用于优雅关闭应用程序、或者完成一些清理工作等等，这个钩子是同步的，即具有阻塞性的，也就是说它是会阻塞删除容器的操作。举个例子假设是容器运行的是 nginx 进程，则可以设置 preStop 钩子为 nginx -s quit 让 nginx 进程优雅退出。
 3.  在一些程序终止时常较长的场景下，可以适当增加 pod 终止宽限期，即 terminationGracePeriodSeconds 参数，默认 pod 终止宽限期是 30s，参数具体设置在 deployment.spec.template.spec.terminationGracePeriodSeconds。当终止终止宽限期到达之后，无论 Pod 是否完成终止，也无论 Pod 是否正在被 preStop 阻塞，k8s 都会发送强制退出信号给 Pod 让其终止。
 
-**11\. 如何创建一个 service 代理外部的服务，或者换句话来说，在 k8s 集群内的应用如何访问外部的服务，如数据库服务，缓存服务等?**
+### **11\. 如何创建一个 service 代理外部的服务，或者换句话来说，在 k8s 集群内的应用如何访问外部的服务，如数据库服务，缓存服务等?**
 可以通过创建一个没有标签选择器的 service 来代理集群外部的服务。
 
 - 创建 service 时不指定 selector 标签选择器，但需要指定 service 的 port 端口、端口的 name、端口协议等，这样创建出来的 service 因为没有指定标签选择器就不会自动创建 endpoint；
@@ -148,26 +148,26 @@ kubernetes探针（Probes）是一种用于检查健康状况的机制。探针�
 
 完成以上两步，k8s 会自动将 service 和同名的 endpoint 进行关联，这样，k8s 集群内的应用服务直接访问这个 service 就可以相当于访问外部的服务了。
 
-**23.k8s service有哪些类型？**
+### **23.k8s service有哪些类型？**
 
 ClusterIP：表示service仅供集群内部使用,默认值就是ClusterIP类型
 NodePort：表示service可以对外访问应用,会在每个节点上暴露一个端口,这样外部浏览器访问地址为：任意节点的ip：NodePort就能连上service了
 LoadBalancer：表示service对外访问应用,这种类型的service是公有云环境下的service,此模式需要外部云厂商的支持,需要有一个公网ip地址
 ExternalName：这种类型的service会把集群外部的服务引入集群内部,这样集群内直接访问service就可以间接的使用集群外部服务了
 
-**12\. service、endpoint、kube-proxy 三种的关系是什么？**
+### **12\. service、endpoint、kube-proxy 三种的关系是什么？**
 
 - **service**：在 kubernetes 中，service 是一种为一组功能相同的 pod 提供单一不变的接入点的资源。当 service 被建立时，service 的 ip 和端口不会改变，这样外部的客户端（也可以是集群内部的客户端）通过 service 的 ip 和端口来建立链接，这些链接会被路由到提供该服务的任意一个 pod 上。通过这样的方式，客户端不需要知道每个单独提供服务的 pod 地址，这样 pod 就可以在集群中随时被创建或销毁。
 - **endpoint**：service 维护一个叫 endpoint 的资源列表，endpoint 资源对象保存着 service 关联的 pod 的 ip 和端口。从表面上看，当 pod 消失，service 会在 endpoint 列表中剔除 pod，当有新的 pod 加入，service 就会将 pod ip 加入 endpoint 列表；但是正在底层的逻辑是，endpoint 的这种自动剔除、添加、更新 pod 的地址其实底层是由 endpoint controller 控制的，endpoint controller 负责监听 service 和对应的 pod 副本的变化，如果监听到 service 被删除，则删除和该 service 同名的 endpoint 对象，如果监听到新的 service 被创建或者修改，则根据该 service 信息获取得相关 pod 列表，然后创建或更新 service 对应的 endpoint 对象，如果监听到 pod 事件，则更新它所对应的 service 的 endpoint 对象。
 - **kube-proxy**：kube-proxy 运行在 node 节点上，在 Node 节点上实现 pod 网络代理，维护网络规则和四层负载均衡工作，kube-proxy 会监听 api-server 中从而获取 service 和 endpoint 的变化情况，创建并维护路由规则以提供服务 ip 和负载均衡功能。简单理解此进程是 Service 的透明代理兼负载均衡器，其核心功能是将到某个 Service 的访问请求转发到后端的多个 pod 实例上。
 
-**13\. 标签（Label）及标签选择器（Label Selector)是什么，如何使用？**
+### **13\. 标签（Label）及标签选择器（Label Selector)是什么，如何使用？**
 标签是键值对类型，标签可以附加到任何资源对象上，主要用于管理对象，查询和筛选。标签常被用于标签选择器的匹配度检查，从而完成资源筛选；一个资源可以定义一个或多个标签在其上面。
 
 标签选择器，标签要与标签选择器结合在一起，标签选择器允许我们选择标记有特定标签的资源对象子集，如 pod，并对这些特定标签的 pod 进行查询，删除等操作。
 标签和标签选择器最重要的使用之一在于，在 deployment 中，在 pod 模板中定义 pod 的标签，然后在 deployment 定义标签选择器，这样就通过标签选择器来选择哪些 pod 是受其控制的，service 也是通过标签选择器来关联哪些 pod 最后其服务后端 pod。
 
-**14\. service 是如何与 pod 关联的？**
+### **14\. service 是如何与 pod 关联的？**
 通过标签选择器。每一个由 deployment 创建的 pod 都带有标签，这样，service 就可以定义标签选择器来关联哪些 pod 是作为其后端了，就是这样，service 就与 pod 关联在一起了。
 
 **15.无头 service 和普通的 service 有什么区别，无头 service 使用场景是什么？**
@@ -178,14 +178,14 @@ ExternalName：这种类型的service会把集群外部的服务引入集群内�
 **使用场景**：无头 service 一般用于有状态的应用场景，如 Kaka 集群、Redis 集群等，这类 pod 之间需要相互通信相互组成集群，不在需要所谓的 service 负载均衡。
 **如**：*有 6 个 redis pod ,它们相互之间要通信并要组成一个 redis 集群，不在需要所谓的 service 负载均衡，这时无头 service 就是派上用场了，无头 service 由于没有 cluster ip，kube-proxy 就不会处理它也就不会对它生成规则负载均衡，无头 service 直接绑定的是 pod 的 ip。无头 service 仍会有标签选择器，有标签选择器就会有 endpoint 资源。*
 
-**16\. deployment 怎么扩容或缩容？**
+### **16\. deployment 怎么扩容或缩容？**
 直接修改 pod 副本数即可，可以通过下面的方式来修改 pod 副本数：
 
 - [ ] 直接修改 yaml 文件的 replicas 字段数值，然后 kubectl apply -f xxx.yaml 来实现更新；
 - [ ] 使用 kubectl edit deployment xxx 修改 replicas 来实现在线更新；
 - [ ] 使用 kubectl scale --replicas=5 deployment/deployment-nginx 命令来扩容缩容。
 
-**17.deployment 的更新升级策略有哪些？**
+### **17.deployment 的更新升级策略有哪些？**
 deployment 的升级策略主要有两种：
 
 - [ ] Recreate 重建更新：设置spec.strategy.type=Recreate，这种更新策略会杀掉所有正在运行的 pod，然后再重新创建的 pod；
@@ -198,14 +198,14 @@ maxSurge：最大激增数，maxSurge指定deployment在更新的过程中pod的
 值，也可以是pod期望副本的百分比，如25%，计算时向上取整。
 ```
 
-**18\. deployment 更新的命令有哪些？**
+### **18\. deployment 更新的命令有哪些？**
 可以通过三种方式来实现更新 deployment
 
 - 列表项直接修改 yaml 文件的镜像版本，然后 kubectl apply -f xxx.yaml 来实现更新；
 - 列表项使用 kubectl edit deployment xxx 实现在线更新；
 - 列表项使用 kubectl set image deployment/nginx busybox=busybox nginx=nginx:1.9.1 命令来更新。
 
-**19\. 简述一下 deployment 的更新过程**
+### **19\. 简述一下 deployment 的更新过程**
 deployment 是通过控制 replicaset 来实现，由 replicaset 真正创建 pod 副本，每更新一次 deployment，都会创建新的 replicaset，下面来举例 deployment 的更新过程：
 *假设要升级一个 nginx-deployment 的版本镜像为 nginx:1.9，deployment 的定义滚动更新参数如下*
 
@@ -237,7 +237,7 @@ maxSurge：25%
 4、一旦所有旧pod都被新pod替换并且新版本的所有pod都已准备就绪，则升级过程结束。
 ```
 
-## **20\. deployment 的回滚使用什么命令**
+### **20\. deployment 的回滚使用什么命令**
 
 在升级 deployment 时 kubectl set image 命令加上 --record 参数可以记录具体的升级历史信息，使用 kubectl rollout history deployment/deployment-nginx 命令来查看指定的 deployment 升级历史记录，如果需要回滚到某个指定的版本，可以使用 kubectl rollout undo deployment/deployment-nginx --to-revision=2 命令来实现。
 
@@ -255,13 +255,13 @@ maxSurge：25%
 | pvc | pvc是存储卷声明 | 通常会创建pvc表示对存储的申请，然后在pod中使用pvc |
 | 网络存储卷 | pod挂载网络存储卷，这样就能将数据持久化到后端的存储里 | 常见的网络存储卷有nfs存储、glusterfs 卷、ceph rbd存储卷 |
 
-**21\. k8s后端存储使用的是什么？**
+### **21\. k8s后端存储使用的是什么？**
 
 - [ ] 第一种存储方案是，hostPath和local-path-provisioner，先说hostPath：pod中直接使用hostPath卷来挂载数据，然后pod中要节点选择器固定调度到指定的节点，我们一般采用这种方式来实现pod直接挂载服务器数据或者pod日志落盘到服务器磁盘；但是hostPath卷属于静态卷，所以我们还使用了local-path-provisioner来动态供给localPath，local-path-provisioner能够让Kubernetes的本地存储支持动态pv，当使用local-path-provisioner的pod被调度时，scheduler调度器和pv控制器会同时进行控制，然后在pod所在节点上创建对应的本地存储目录，当pod被重新调度后，因为pod所对应的pv存在节点选择器，所以pod仍然能够调度到之前的节点上，从而继续使用或读取之前的数据。
 - [ ] 第二中存储方案是glusterfs：我们使用glusterfs作为后端存储，先在服务器上大磁盘单独划分数据分区，创建目录，然后创建一个glusterfs文件系统（glusterfs没有选举一说，可以任意数量扩展），然后在glusterfs文件系统上创建卷，然后在k8s创建存储类，这样就实现了静态供给pv，如果需要动态供给pv，还需要使用heketi软件。有时候我们也会把glusterfs中的卷直接挂载到服务器上使用。
 - [ ] 最后一种存储方案是cephfs：ceph官网上推荐在k8s集群中使用rook-ceph，我们使用的就是rook-ceph，rook-ceph我们使用的helm安装的，创建完成ceph集群之后再创建cephfs,然后创建存储类进行动态pv供给。
 
-**22\. 一个用户请求流量是如何进入k8s集群内部的？**
+### **22\. 一个用户请求流量是如何进入k8s集群内部的？**
 以一个内网的k8s集群为例：
 1、用户访问域名，域名必要对应一个服务器ip地址，此时电脑开始解析域名，解析的流程可能是先检查浏览器是否缓存有这个域名的解析记录、检查window的host文件、最后是请求windows网络配置的dns服务器；
 2、域名被解析到内网LB负载均衡服务器，LB负载均衡服务器上使用nginx定义了一组后端负载服务器ip端口，而这组后端服务器其实就是k8s的节点；
@@ -270,7 +270,7 @@ maxSurge：25%
 5、service会将流量分发给对应的endpoint，而endpoint对应这一组pod ip端口，所以此时，用户流量已经交给了pod中的容器处理了。
 上面就是用户请求流量进入k8s集群内部的大致流程。
 
-23. daemonset、deployment、replication之间有什么区别？
+### 23. daemonset、deployment、replication之间有什么区别？
 
 ```
 （1）daemonset：确保每一个节点都运行pod的一个副本，适用于守护进程。
@@ -279,7 +279,7 @@ maxSurge：25%
 （4）statefulSet：用于有状态应用的部署和管理，确保pod的稳定性、持久性和顺序。
 ```
 
-24. **k8s scheduler的作用是什么？**
+### 24. **k8s scheduler的作用是什么？**
 
 ```
 scheduler 的主要作用是将新创建的pod分配到合适的节点上。scheduler决定每个pod应该运行到哪个节点上，以满足资源需求、策略约束和其它调度的要求。它的主要任务包括：
@@ -305,7 +305,7 @@ scheduler的实现原理主要包括以下几个步骤：
     - 通过向API Server发出绑定请求来实现这一操作。
 ```
 
-**25\. metric-service-有什么作用**
+### **25\. metric-service-有什么作用**
 
 ```
 Metrics Server 是一个集群范围内的资源数据集和工具，同样的，metrics-server也只是显示数据，并不提供数据存储服务，主要关注的是资源度量API的实现，如CPU、文件描述符、内存、请求延时等指标，metric-server收集数据给k8s集群内使用，如：kubectl，hpa，secheduler等
@@ -322,7 +322,7 @@ Metrics Server提供：
 
 ```
 
-26. kubernetes中RBAC是什么？有什么优势？
+### 26. kubernetes中RBAC是什么？有什么优势？
 
 ```
 RBAC 是基于角色的访问控制，是一种基于个人用户的角色来管理对计算机或网络资源的访问的方法。
