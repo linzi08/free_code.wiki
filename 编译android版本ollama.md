@@ -1,3 +1,4 @@
+```
 GOOS=android
 GOARCH=arm64
 CGO_ENABLED=1
@@ -25,3 +26,4 @@ package main
 
 go generate ./...
 go build -mod=mod -x -a -v -tags="android cgo" -ldflags="-s -w" -o ollama-android
+```
